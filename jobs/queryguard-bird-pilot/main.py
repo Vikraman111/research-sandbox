@@ -24,7 +24,8 @@ from sqlglot import exp
 SEED = 42
 # Which conditions to run. Run 2026-12-17 16:45 (attempt 3) used ["B", "C", "D"].
 # Run 2026-12-17 21:12 = baseline only: A = ORIGINAL database + original schema + original examples, no migration.
-CONDITIONS = ["A"]
+# Run 2026-12-17 21:12 used ["A"]. Next (prepared, not yet run): A0 = ORIGINAL database + original schema, NO examples.
+CONDITIONS = ["A0"]
 HF_JSONL = "https://huggingface.co/datasets/birdsql/bird_mini_dev/resolve/main/data/mini_dev_sqlite.jsonl"
 DOCKER_IMAGE = "3036197201/bird-mini-dev-sqlite"
 N_TARGETS = 20
@@ -313,7 +314,7 @@ def extract_sql(text):
 
 
 def build_prompt(t, cond):
-    if cond == "A":
+    if cond in ("A", "A0"):
         parts = ["Database schema:", t["ddl_orig"], ""]
     else:
         parts = ["Database schema (current version):", t["ddl"], "", "Migration notes:", t["note"], ""]
@@ -349,9 +350,10 @@ def main():
            "config": {"n_targets": N_TARGETS, "max_per_db": MAX_PER_DB, "max_examples": MAX_EXAMPLES,
                       "instances": {k: f"X := X*{a}+{b}" for k, (a, b) in INSTANCES.items()},
                       "conditions": {"A": "original DB + original schema + original examples (no migration)",
+                                     "A0": "original DB + original schema, NO examples (no migration)",
                                      "B": "no examples", "C": "updated examples", "D": "stale examples"},
                       "conditions_run": CONDITIONS,
-                      "condition_A_scoring": "for A, correct_A and correct_B are both scored on the ORIGINAL database",
+                      "condition_A_scoring": "for A and A0, correct_A and correct_B are both scored on the ORIGINAL database",
                       "schema_in_prompt": "only tables referenced by the target gold SQL (oracle table linking, same for all conditions)",
                       "dataset": HF_JSONL, "db_source": DOCKER_IMAGE}}
 
@@ -522,7 +524,7 @@ def main():
                     row["sql"] = sql
                     ok = {}
                     for k in INSTANCES:
-                        r, err = run_sql(t["orig"] if cond == "A" else t["inst"][k], sql)
+                        r, err = run_sql(t["orig"] if cond in ("A", "A0") else t["inst"][k], sql)
                         row[f"err_{k}"] = err
                         ok[k] = err is None and norm(r) == t["gold"]
                         row[f"correct_{k}"] = ok[k]
