@@ -15,6 +15,7 @@ result = {"python": platform.python_version(), "cpus": os.cpu_count(),
           "sqlite_sum": db.execute("select sum(x) from t").fetchone()[0],
           "internet_hf_status": hf_status,
           "groq_key_present": bool(os.environ.get("GROQ_API_KEY")),
+          "groq_fallback_present": bool(os.environ.get("GROQ_API_KEY_FALLBACK")),
           "gemini_key_present": bool(os.environ.get("GEMINI_API_KEY"))}
 with open(os.path.join(args.out, "results.json"), "w") as f:
     json.dump(result, f, indent=2)
