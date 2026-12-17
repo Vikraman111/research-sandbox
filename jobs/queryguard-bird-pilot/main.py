@@ -79,7 +79,9 @@ def list_tags():
     return tags
 
 
-def extract_from_image(ref, dbdir, needed, found, seen_names):
+def extract_from_image(ref, db, dbdir, found, seen_names):
+    """Each per-database image stores its DB as a generic file (e.g. opt/dii/seed.sqlite),
+    so assign the first SQLite-like file in the image to this image's db_id."""
     cid = subprocess.run(["docker", "create", ref, "true"], check=True,
                          capture_output=True, text=True, timeout=120).stdout.strip()
     try:
@@ -92,13 +94,13 @@ def extract_from_image(ref, dbdir, needed, found, seen_names):
                 if ext.lower() not in (".sqlite", ".sqlite3", ".db"):
                     continue
                 seen_names.append(m.name)
-                if stem not in needed or stem in found:
+                if db in found:
                     continue
-                dst = os.path.join(dbdir, stem + ".sqlite")
+                dst = os.path.join(dbdir, db + ".sqlite")
                 with open(dst, "wb") as o:
                     shutil.copyfileobj(tf.extractfile(m), o, 1 << 20)
-                found[stem] = dst
-                log("extracted", m.name, f"{m.size / 1e6:.1f} MB")
+                found[db] = dst
+                log("extracted", m.name, "->", db, f"{m.size / 1e6:.1f} MB")
         p.wait(timeout=600)
     finally:
         subprocess.run(["docker", "rm", cid], capture_output=True)
@@ -130,8 +132,8 @@ def fetch_dbs(workdir, needed):
         log("docker pull", ref)
         try:
             subprocess.run(["docker", "pull", "-q", ref], check=True, timeout=300)
-            extract_from_image(ref, dbdir, needed, found, seen_names)
-            pull_log.append({"db": db, "ok": True})
+            extract_from_image(ref, db, dbdir, found, seen_names)
+            pull_log.append({"db": db, "ok": db in found})
         except Exception as e:
             pull_log.append({"db": db, "ok": False, "error": str(e)[:200]})
             log("pull/extract failed", db, e)
