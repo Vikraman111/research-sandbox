@@ -63,14 +63,25 @@ def load_questions():
     return out
 
 
-def fetch_dbs(workdir, needed):
-    dbdir = os.path.join(workdir, "dbs")
-    os.makedirs(dbdir, exist_ok=True)
-    log("docker pull", DOCKER_IMAGE)
-    subprocess.run(["docker", "pull", DOCKER_IMAGE], check=True, timeout=540)
-    cid = subprocess.run(["docker", "create", DOCKER_IMAGE, "true"], check=True,
+PULL_BUDGET_S = 7 * 60   # stop pulling new images after this (each image is ~840 MB)
+MAX_DBS = 6
+
+
+def list_tags():
+    url = f"https://hub.docker.com/v2/repositories/{DOCKER_IMAGE}/tags?page_size=100"
+    tags = []
+    while url:
+        r = requests.get(url, timeout=60)
+        r.raise_for_status()
+        j = r.json()
+        tags += [t["name"] for t in j.get("results", [])]
+        url = j.get("next")
+    return tags
+
+
+def extract_from_image(ref, dbdir, needed, found, seen_names):
+    cid = subprocess.run(["docker", "create", ref, "true"], check=True,
                          capture_output=True, text=True, timeout=120).stdout.strip()
-    found, seen_names = {}, []
     try:
         p = subprocess.Popen(["docker", "export", cid], stdout=subprocess.PIPE)
         with tarfile.open(fileobj=p.stdout, mode="r|") as tf:
@@ -91,7 +102,41 @@ def fetch_dbs(workdir, needed):
         p.wait(timeout=600)
     finally:
         subprocess.run(["docker", "rm", cid], capture_output=True)
-    return found, seen_names
+        subprocess.run(["docker", "rmi", ref], capture_output=True)  # free disk
+
+
+def fetch_dbs(workdir, needed):
+    """The image has no :latest tag; there is one tag per database
+    (harbor-minidev1024-r1-<db_id>-<hash>-<hash>). Pull them one by one under a time budget."""
+    dbdir = os.path.join(workdir, "dbs")
+    os.makedirs(dbdir, exist_ok=True)
+    tags = list_tags()
+    log("tags", len(tags))
+    by_db = {}
+    for t in tags:
+        hits = [d for d in needed if f"-{d}-" in t]
+        if hits:
+            by_db.setdefault(max(hits, key=len), t)
+    order = sorted(by_db)
+    random.Random(SEED).shuffle(order)
+    found, seen_names, pull_log = {}, [], []
+    t0 = time.time()
+    for db in order:
+        if db in found:
+            continue
+        if len(found) >= MAX_DBS or time.time() - t0 > PULL_BUDGET_S:
+            break
+        ref = f"{DOCKER_IMAGE}:{by_db[db]}"
+        log("docker pull", ref)
+        try:
+            subprocess.run(["docker", "pull", "-q", ref], check=True, timeout=300)
+            extract_from_image(ref, dbdir, needed, found, seen_names)
+            pull_log.append({"db": db, "ok": True})
+        except Exception as e:
+            pull_log.append({"db": db, "ok": False, "error": str(e)[:200]})
+            log("pull/extract failed", db, e)
+    return found, {"tags_total": len(tags), "tags_matched": len(by_db), "pulls": pull_log,
+                   "sqlite_like_files_seen": seen_names[:30]}
 
 
 def db_meta(path):
@@ -312,10 +357,10 @@ def main():
         dbs, seen = fetch_dbs(workdir, needed)
         res["selection"]["dbs_needed"] = sorted(needed)
         res["selection"]["dbs_found"] = sorted(dbs)
+        res["selection"]["db_fetch"] = seen
         if not dbs:
             res["status"] = "blocked"
-            res["reason"] = "no SQLite database files found in the Docker image"
-            res["sqlite_like_files_in_image"] = seen[:50]
+            res["reason"] = "no SQLite database files found in the Docker images"
             save()
             return
 
