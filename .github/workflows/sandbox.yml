@@ -1,0 +1,64 @@
+name: sandbox
+
+# Runs one research job on a fresh GitHub-hosted VM.
+# The VM is created for this run and destroyed when it ends.
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Job folder under jobs/"
+        required: true
+      request_id:
+        description: "Caller's request id (used to find this run)"
+        required: true
+
+run-name: "job=${{ inputs.job }} req=${{ inputs.request_id }}"
+
+concurrency:
+  group: sandbox
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      JOB: ${{ inputs.job }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            jobs/${{ inputs.job }}
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install requirements
+        run: |
+          if [ -f "jobs/$JOB/requirements.txt" ]; then
+            pip install --quiet -r "jobs/$JOB/requirements.txt"
+          fi
+
+      - name: Run job
+        working-directory: jobs/${{ inputs.job }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          set +e
+          timeout 17m python main.py --out "$GITHUB_WORKSPACE/out" > "$GITHUB_WORKSPACE/out/stdout.txt" 2> "$GITHUB_WORKSPACE/out/stderr.txt"
+          echo $? > "$GITHUB_WORKSPACE/out/exit_code.txt"
+          tail -c 4000 "$GITHUB_WORKSPACE/out/stderr.txt"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ inputs.request_id }}
+          path: out/
+          retention-days: 7
+          if-no-files-found: warn
