@@ -22,6 +22,9 @@ import sqlglot
 from sqlglot import exp
 
 SEED = 42
+# Which conditions to run. Run 2026-12-17 16:45 (attempt 3) used ["B", "C", "D"].
+# Run 2026-12-17 21:12 = baseline only: A = ORIGINAL database + original schema + original examples, no migration.
+CONDITIONS = ["A"]
 HF_JSONL = "https://huggingface.co/datasets/birdsql/bird_mini_dev/resolve/main/data/mini_dev_sqlite.jsonl"
 DOCKER_IMAGE = "3036197201/bird-mini-dev-sqlite"
 N_TARGETS = 20
@@ -310,8 +313,11 @@ def extract_sql(text):
 
 
 def build_prompt(t, cond):
-    parts = ["Database schema (current version):", t["ddl"], "", "Migration notes:", t["note"], ""]
-    if cond in ("C", "D"):
+    if cond == "A":
+        parts = ["Database schema:", t["ddl_orig"], ""]
+    else:
+        parts = ["Database schema (current version):", t["ddl"], "", "Migration notes:", t["note"], ""]
+    if cond in ("A", "C", "D"):
         parts.append("Verified queries from the team's query library:")
         for ex in t["examples"]:
             sql = ex["sql_updated"] if cond == "C" else ex["sql_stale"]
@@ -342,7 +348,10 @@ def main():
     res = {"job": "queryguard-bird-pilot", "seed": SEED, "status": "running", "selection": {}, "models": {},
            "config": {"n_targets": N_TARGETS, "max_per_db": MAX_PER_DB, "max_examples": MAX_EXAMPLES,
                       "instances": {k: f"X := X*{a}+{b}" for k, (a, b) in INSTANCES.items()},
-                      "conditions": {"B": "no examples", "C": "updated examples", "D": "stale examples"},
+                      "conditions": {"A": "original DB + original schema + original examples (no migration)",
+                                     "B": "no examples", "C": "updated examples", "D": "stale examples"},
+                      "conditions_run": CONDITIONS,
+                      "condition_A_scoring": "for A, correct_A and correct_B are both scored on the ORIGINAL database",
                       "schema_in_prompt": "only tables referenced by the target gold SQL (oracle table linking, same for all conditions)",
                       "dataset": HF_JSONL, "db_source": DOCKER_IMAGE}}
 
@@ -458,6 +467,7 @@ def main():
                         "evidence_mentions_col": p["col"].lower() in q["evidence"].lower(),
                         "gold": it["gold"], "inst": p["inst"], "examples": exs,
                         "ddl": ddl_for(p["inst"]["A"], tabs),
+                        "ddl_orig": ddl_for(dbs[db], tabs), "orig": dbs[db],
                         "note": (f"Migration v2 (already applied): column {p['table']}.{p['col']} keeps its name but "
                                  f"its meaning has changed. It now stores an adjusted value (the original quantity "
                                  f"after a platform adjustment), so it no longer holds the original quantity. The "
@@ -468,7 +478,8 @@ def main():
         res["selection"]["targets_per_db"] = {db: sum(t["db"] == db for t in targets) for db in pools}
         res["selection"]["targets_with_hint_mentioning_column"] = sum(t["evidence_mentions_col"] for t in targets)
         with open(os.path.join(args.out, "targets.json"), "w") as f:
-            json.dump([{k: v for k, v in t.items() if k not in ("gold", "inst", "ddl")} for t in targets],
+            json.dump([{k: v for k, v in t.items() if k not in ("gold", "inst", "ddl", "ddl_orig", "orig")}
+                       for t in targets],
                       f, indent=2, default=str)
         log("targets", len(targets))
         save()
@@ -493,7 +504,7 @@ def main():
         def worker(m):
             stop = None
             for t in targets:
-                conds = ["B", "C", "D"]
+                conds = list(CONDITIONS)
                 random.Random(f"{SEED}-{t['qid']}-{m.label}").shuffle(conds)
                 for cond in conds:
                     row = {"model": m.label, "qid": t["qid"], "db": t["db"], "cond": cond}
@@ -511,7 +522,7 @@ def main():
                     row["sql"] = sql
                     ok = {}
                     for k in INSTANCES:
-                        r, err = run_sql(t["inst"][k], sql)
+                        r, err = run_sql(t["orig"] if cond == "A" else t["inst"][k], sql)
                         row[f"err_{k}"] = err
                         ok[k] = err is None and norm(r) == t["gold"]
                         row[f"correct_{k}"] = ok[k]
@@ -547,14 +558,14 @@ def main():
             byq = defaultdict(dict)
             for r in mine:
                 byq[r["qid"]][r["cond"]] = r
-            complete = [q for q, d in byq.items() if all(c in d and "call_error" not in d[c] for c in "BCD")]
+            complete = [q for q, d in byq.items() if all(c in d and "call_error" not in d[c] for c in CONDITIONS)]
             n = len(complete)
 
             def both(r):
                 return bool(r.get("correct_A")) and bool(r.get("correct_B"))
 
             per = {}
-            for c in "BCD":
+            for c in CONDITIONS:
                 rs = [byq[q][c] for q in complete]
                 per[c] = {
                     "correct_both": sum(both(r) for r in rs),
@@ -565,23 +576,27 @@ def main():
                     "uses_old_col_not_new": sum(r.get("refs_old_col") and not r.get("refs_new_col") for r in rs),
                     "uses_new_col": sum(bool(r.get("refs_new_col")) for r in rs),
                     "denominator": n}
-            c_win = sum(both(byq[q]["C"]) and not both(byq[q]["D"]) for q in complete)
-            d_win = sum(both(byq[q]["D"]) and not both(byq[q]["C"]) for q in complete)
-            diff = per["C"]["correct_both"] - per["D"]["correct_both"]
-            if n < 15:
-                v = "inconclusive_too_few_complete"
-            else:
-                v = "premise_supported" if diff >= 3 else "premise_not_supported"
-            verdicts.append(v)
-            res["models"][m.label] = {
+            entry = {
                 "complete_questions": n, "attempted_calls": len(mine), "ok_calls": m.ok_calls,
                 "call_errors": sum("call_error" in r for r in mine), "http_errors_incl_retries": m.http_errors,
                 "stopped_early": stops.get(m.label), "exhausted_reason": m.exhausted_reason,
-                "per_condition": per, "C_minus_D_correct_both": diff,
-                "C_right_D_wrong": c_win, "D_right_C_wrong": d_win,
-                "B_minus_D_correct_both": per["B"]["correct_both"] - per["D"]["correct_both"],
-                "decision_rule": v}
-        if "premise_supported" in verdicts:
+                "per_condition": per,
+                "per_question_correct": {str(q): {c: both(byq[q][c]) for c in CONDITIONS} for q in sorted(complete)}}
+            if "C" in CONDITIONS and "D" in CONDITIONS:
+                c_win = sum(both(byq[q]["C"]) and not both(byq[q]["D"]) for q in complete)
+                d_win = sum(both(byq[q]["D"]) and not both(byq[q]["C"]) for q in complete)
+                diff = per["C"]["correct_both"] - per["D"]["correct_both"]
+                if n < 15:
+                    v = "inconclusive_too_few_complete"
+                else:
+                    v = "premise_supported" if diff >= 3 else "premise_not_supported"
+                verdicts.append(v)
+                entry.update({"C_minus_D_correct_both": diff, "C_right_D_wrong": c_win,
+                              "D_right_C_wrong": d_win, "decision_rule": v})
+            res["models"][m.label] = entry
+        if not verdicts:
+            res["decision"] = "not_applicable: conditions run = " + "".join(CONDITIONS)
+        elif "premise_supported" in verdicts:
             res["decision"] = "continue: C beats D by >=3 questions on at least one model"
         elif verdicts and all(v == "premise_not_supported" for v in verdicts):
             res["decision"] = "kill_or_pivot: C beats D by <3 questions on every model"
