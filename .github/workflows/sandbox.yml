@@ -27,6 +27,7 @@ jobs:
     timeout-minutes: 20
     env:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROQ_API_KEY_FALLBACK: ${{ secrets.GROQ_API_KEY_FALLBACK }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       JOB: ${{ inputs.job }}
     steps:
