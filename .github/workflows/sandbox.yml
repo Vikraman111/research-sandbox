@@ -20,6 +20,7 @@ concurrency:
 
 permissions:
   contents: read
+  models: read
 
 jobs:
   run:
@@ -27,6 +28,7 @@ jobs:
     timeout-minutes: 20
     env:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       JOB: ${{ inputs.job }}
     steps:
       - uses: actions/checkout@v4
