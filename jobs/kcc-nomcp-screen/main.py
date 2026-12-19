@@ -63,10 +63,10 @@ def pull_official(cfg, out_path, res):
     if not key:
         info["error"] = "DATAGOVIN_API_KEY not set"; return None
     base = f"https://api.data.gov.in/resource/{cfg['api_resource']}"
-    def call(params):
+    def call(params, timeout=25):
         q = urllib.parse.urlencode(dict(params, **{"api-key": key, "format": "json"}))
         req = urllib.request.Request(base + "?" + q, headers={"User-Agent": "research-sandbox"})
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read().decode("utf-8"))
     def clean(e): return str(e).replace(key, "***")[:300]
     # live per-year totals
@@ -88,24 +88,33 @@ def pull_official(cfg, out_path, res):
         k = max(1, round(cfg["api_planned_calls"] * n / N))
         plan += [(y, rng.randint(0, min(n, 10_000_000) - L)) for _ in range(k)]
     rng.shuffle(plan)
-    t1 = time.time(); ok = fail = recs_n = 0; got_sizes = Counter()
+    t1 = time.time(); ok = fail = recs_n = 0; got_sizes = Counter(); lat = []; err_kinds = Counter()
     with open(out_path, "w", encoding="utf-8") as f:
         for i, (y, off) in enumerate(plan):
             if time.time() - t1 > cfg["api_max_seconds"]: break
-            try:
-                j = call({"limit": L, "offset": off, "filters[year]": y})
-                if j.get("status") not in (None, "ok"): raise ValueError(str(j.get("message") or j.get("status"))[:200])
-                recs = j.get("records", [])
-            except Exception as e:
-                fail += 1
-                if fail <= 5: info.setdefault("call_errors", []).append(clean(e))
-                time.sleep(1.0); continue
+            recs = None
+            for attempt in range(3):  # retry with backoff
+                ts = time.time()
+                try:
+                    j = call({"limit": L, "offset": off, "filters[year]": y})
+                    if j.get("status") not in (None, "ok"): raise ValueError(str(j.get("message") or j.get("status"))[:200])
+                    recs = j.get("records", [])
+                    lat.append({"offset": off, "s": round(time.time() - ts, 2)}); break
+                except Exception as e:
+                    err_kinds[type(e).__name__ + (":timeout" if "timed out" in str(e) else ":refused" if "refused" in str(e) else "")] += 1
+                    if sum(err_kinds.values()) <= 8: info.setdefault("call_errors", []).append(f"off={off}: {clean(e)}")
+                    time.sleep(2 * (attempt + 1))
+            if recs is None:
+                fail += 1; continue
             ok += 1; got_sizes[len(recs)] += 1
+            time.sleep(0.5)
             for k2, rec in enumerate(recs):
                 rec.update({"_call": i, "_year": y, "_offset": off, "_pos": k2})
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n"); recs_n += 1
     info.update({"planned_calls": len(plan), "ok_calls": ok, "failed_calls": fail, "records_written": recs_n,
-                 "records_per_call_returned": dict(got_sizes.most_common(5)), "seconds": round(time.time() - t1)})
+                 "records_per_call_returned": dict(got_sizes.most_common(5)), "seconds": round(time.time() - t1),
+                 "error_kinds": dict(err_kinds), "latency_first20": lat[:20],
+                 "latency_median_s": sorted(x["s"] for x in lat)[len(lat) // 2] if lat else None})
     print("official pull", json.dumps({k: info[k] for k in ("ok_calls", "failed_calls", "records_written", "seconds")}), flush=True)
     return out_path if recs_n else None
 
