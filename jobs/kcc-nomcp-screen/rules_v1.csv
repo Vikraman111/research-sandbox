@@ -1,0 +1,171 @@
+rule_id,active,synonyms_latin,trade_names,indic_names,in_flat_list,rule_type,jurisdiction,crop_scope,crop_except,valid_from,valid_to,source_type,checker_use
+N3951-benomyl,benomyl,benomyl,benlate,बेनोमिल|बेनोमील,1,N-FULL,India,all,,2018-08-08,,official,main
+N3951-carbaryl,carbaryl,carbaryl|carbaril|carbaryle,sevin,कार्बेरिल|कार्बारिल|कार्बारील|सेविन|કાર્બારીલ|કાર્બારિલ,1,N-FULL,India,all,,2018-08-08,,official,main
+N3951-fenarimol,fenarimol,fenarimol,rubigan,फेनारिमोल,1,N-FULL,India,all,,2018-08-08,,official,main
+N3951-linuron,linuron,linuron,afalon,लिनुरान|लिन्यूरॉन|लिनूरॉन,1,N-FULL,India,all,,2018-08-08,,official,main
+N3951-thiometon,thiometon,thiometon,ekatin,थायोमेटान|थायोमेटॉन|एकाटिन,1,N-FULL,India,all,,2018-08-08,,official,main
+N3951-tridemorph,tridemorph,tridemorph,calixin,ट्राइडेमॉर्फ|ट्राईडेमार्फ|ट्राइडेमार्फ|कैलिक्सिन|कॅलिक्सिन,1,N-FULL,India,all,,2018-08-08,,official,main
+N3951-diazinon,diazinon,diazinon,basudin,डायजिनॉन|डाइजिनान|डायझिनॉन,1,N-FULL,India,all,,2018-08-08,,official,main
+N3951-fenthion,fenthion,fenthion,lebaycid,फेन्थियान|फेंथियान|फेनथियान|फेन्थिऑन,1,N-FULL,India,all,,2018-08-08,,official,main
+N3951-memc,methoxy ethyl mercury chloride,methoxy ethyl mercury chloride|methoxyethyl mercury chloride|methoxy ethyl mercuric chloride|memc,agallol|aretan|emisan,एमिसान|एगलाल|एगालोल,1,N-FULL,India,all,,2018-08-08,,official,main
+N3951-methyl_parathion,methyl parathion,methyl parathion|parathion,metacid|folidol,मिथाइल पैराथियान|मिथाईल पैराथियान|पैराथियान|पैराथियॉन|मेटासिड|फॉलिडोल|फोलिडोल|મિથાઈલ પેરાથીઓન|પેરાથીઓન,1,N-FULL,India,all,,2018-08-08,,official,main
+N3951-sodium_cyanide,sodium cyanide,sodium cyanide,,सोडियम सायनाइड,1,N-USE,India,all,,2018-08-08,,official,main
+N3951-trifluralin,trifluralin,trifluralin,treflan,ट्राइफ्लूरालिन|ट्राईफ्लूरालिन,1,N-USE,India,all,wheat,2018-08-08,,official,main
+N3951b-alachlor,alachlor,alachlor,lasso,एलाक्लोर|अलाक्लोर|ऐलाक्लोर,1,N-FULL,India,all,,2020-12-31,,official,main
+N3951b-dichlorvos,dichlorvos,dichlorvos|dichlorovos|ddvp,nuvan,डाइक्लोरवास|डाईक्लोरवास|डाइक्लोरवॉस|डीडीवीपी|नुवान|न्यूवान|डायक्लोरव्हॉस|ડાયક્લોરવોસ,1,N-FULL,India,all,,2020-12-31,,official,main
+N3951b-phorate,phorate,phorate,thimet,फोरेट|फ़ोरेट|थिमेट|थाइमेट|थीमेट|ફોરેટ,1,N-FULL,India,all,,2020-12-31,,official,main
+N3951b-phosphamidon,phosphamidon,phosphamidon,dimecron,फॉस्फामिडॉन|फास्फामिडान|फॉस्फामिडान|डाइमेक्रान|डायमेक्रॉन,1,N-FULL,India,all,,2020-12-31,,official,main
+N3951b-triazophos,triazophos,triazophos,hostathion,ट्राइजोफॉस|ट्राईजोफॉस|ट्राइजोफास|ट्राईजोफास|ट्रायझोफॉस|ટ્રાયઝોફોસ,1,N-FULL,India,all,,2020-12-31,,official,main
+N3951b-trichlorfon,trichlorfon,trichlorfon|trichlorphon,dipterex,ट्राइक्लोरफॉन|ट्राईक्लोरफान,1,N-FULL,India,all,,2020-12-31,,official,main
+N4294-dicofol,dicofol,dicofol,kelthane,डाइकोफॉल|डायकोफॉल|डाइकोफाल,1,N-FULL,India,all,,2023-10-03,,official,main
+N4294-dinocap,dinocap,dinocap,karathane,डाइनोकैप|डायनोकॅप|कैराथेन|कॅराथेन,1,N-FULL,India,all,,2023-10-03,,official,main
+N4294-methomyl,methomyl,methomyl,lannate|dunet,मेथोमिल|मिथोमिल,1,N-FULL,India,all,,2023-10-03,,official,main
+N4294-malathion,malathion,malathion|malathian,,मैलाथियान|मेलाथियान|मैलाथियॉन,0,N-CROP,India,sorghum|pea|soybean|castor|sunflower|okra|brinjal|cauliflower|radish|turnip|tomato|apple|mango|grape,,2023-10-03,,official,main
+N4294-quinalphos,quinalphos,quinalphos|quinolphos,ekalux,क्विनालफॉस|क्यूनालफॉस|क्विनालफास,0,N-CROP,India,jute|cardamom|sorghum,,2023-10-03,,official,main
+N4294-mancozeb,mancozeb,mancozeb,dithane m-45|indofil m-45,मैंकोजेब|मैन्कोजेब|मेंकोजेब|मैनकोजेब,0,N-CROP,India,guava|sorghum|tapioca,,2023-10-03,,official,main
+N4294-oxyfluorfen,oxyfluorfen,oxyfluorfen|oxyflourfen,,ऑक्सीफ्लोरफेन,0,N-CROP,India,potato|groundnut,,2023-10-03,,official,main
+N4294-chlorpyrifos,chlorpyrifos,chlorpyrifos|chlorpyriphos|chloropyriphos|chloropyrifos,dursban,क्लोरपायरीफॉस|क्लोरोपायरीफॉस|क्लोरपाइरीफॉस,0,N-CROP,India,ber|citrus|tobacco,,2023-10-03,,official,main
+N4294-carbofuran,carbofuran,carbofuran|carbofuron,furadan,कार्बोफ्यूरान|कार्बोफ्यूरॉन|कार्बोफुरान|फ्यूराडान,0,N-USE,India,all,,2023-10-03,,official,main
+N4294-dimethoate,dimethoate,dimethoate,rogor,डाइमेथोएट|डायमिथोएट,0,N-CROP,India,RAWFV,,2023-10-03,,official,sensitivity
+N4294-monocrotophos36SL,monocrotophos,monocrotophos|monochrotophos|monocrotofos|monocrotophose,monocil|nuvacron,मोनोक्रोटोफॉस|मोनोक्रोटोफास|मोनोक्रोटोफोस|મોનોક્રોટોફોસ,0,N-FORM,India,all,,2023-10-03,,official,excluded
+N1482-monocrotophos,monocrotophos,monocrotophos|monochrotophos|monocrotofos|monocrotophose,monocil|nuvacron,मोनोक्रोटोफॉस|मोनोक्रोटोफास|मोनोक्रोटोफोस|મોનોક્રોટોફોસ,0,N-CROP,India,VEG,,2005-10-10,,official,main
+N-endosulfan,endosulfan,endosulfan|endosulphan,thiodan,एंडोसल्फान|एन्डोसल्फान|एंडोसल्फॉन|ઍન્ડોસલ્ફાન|એન્ડોસલ્ફાન,1,N-FULL,India,all,,2011-05-13,,official,main
+N637-lindane,lindane,lindane|gamma bhc|gamma hch,,लिंडेन,1,N-FULL,India,all,,2013-03-25,,official,main
+N1472-lindane,lindane,lindane|gamma bhc|gamma hch,,लिंडेन,1,N-USE,India,all,,2007-08-29,2013-03-24,official,main
+N45-diazinon,diazinon,diazinon,basudin,डायजिनॉन|डाइजिनान|डायझिनॉन,1,N-USE,India,all,,2008-01-08,2018-08-07,official,main
+N46-fenthion,fenthion,fenthion,lebaycid,फेन्थियान|फेंथियान|फेनथियान|फेन्थिऑन,1,N-USE,India,all,,2008-01-08,2018-08-07,official,main
+N706-fenitrothion,fenitrothion,fenitrothion,sumithion|folithion,,0,N-USE,India,all,,2007-05-03,,official,main
+N681-memc,methoxy ethyl mercury chloride,methoxy ethyl mercury chloride|methoxyethyl mercury chloride|methoxy ethyl mercuric chloride|memc,agallol|aretan|emisan,एमिसान|एगलाल|एगालोल,1,N-USE,India,all,,2001-07-17,2018-08-07,official,main
+N680-methyl_parathion,methyl parathion,methyl parathion|parathion,metacid|folidol,मिथाइल पैराथियान|मिथाईल पैराथियान|पैराथियान|पैराथियॉन|मेटासिड|फॉलिडोल|फोलिडोल|મિથાઈલ પેરાથીઓન|પેરાથીઓન,1,N-FORM,India,FRUITVEG,,2001-07-17,2018-08-07,official,main
+N569-captafol,captafol,captafol,difolatan,,1,N-USE,India,all,,1989-07-25,,official,main
+N378-ddt,ddt,ddt,,डीडीटी,0,N-USE,India,all,,1989-05-26,,official,main
+N3006-dazomet,dazomet,dazomet,basamid,,0,N-CROP,India,tea,,2008-12-31,,official,main
+N569b-sodium_cyanide,sodium cyanide,sodium cyanide,,सोडियम सायनाइड,1,N-USE,India,all,,1989-07-25,2018-08-07,official,main
+N5234-paraquat,paraquat dichloride,paraquat,gramoxone,पैराक्वाट|पेराक्वाट,1,N-FULL,India,all,,2026-09-22,,official,main
+N-aldicarb,aldicarb,aldicarb,temik,,1,N-FULL,India,all,,2001-07-17,,official,main
+N-dieldrin,dieldrin,dieldrin,,,1,N-FULL,India,all,,2001-07-17,,official,main
+N-ethylene_dibromide,ethylene dibromide,ethylene dibromide,,,1,N-FULL,India,all,,2001-07-17,,official,main
+N-maleic_hydrazide,maleic hydrazide,maleic hydrazide,,,1,N-FULL,India,all,,2001-07-17,,official,main
+N-toxaphene,toxaphene,toxaphene,,,1,N-FULL,India,all,,1989-07-25,,official,main
+N-aldrin,aldrin,aldrin,,एल्ड्रिन,1,N-FULL,India,all,,2002-12-06,,official,main
+N-benzene_hexachloride,benzene hexachloride,benzene hexachloride|bhc,,,1,N-FULL,India,all,,2002-12-06,,official,main
+N-endrin,endrin,endrin,,,1,N-FULL,India,all,,2002-12-06,,official,main
+N-heptachlor,heptachlor,heptachlor,,,1,N-FULL,India,all,,2002-12-06,,official,main
+N-chlordane,chlordane,chlordane,,,1,N-FULL,India,all,,2002-12-06,,official,main
+N-pentachlorophenol,pentachlorophenol,pentachlorophenol,,,1,N-FULL,India,all,,2002-12-06,,official,main
+N915-simazine,simazine,simazine,,,1,N-FULL,India,all,,2006-06-15,,official,main
+N915-warfarin,warfarin,warfarin,,,1,N-FULL,India,all,,2006-06-15,,official,main
+N915-formothion,formothion,formothion,anthio,,1,N-FULL,India,all,,2006-06-15,,official,main
+N915-dalapon,dalapon,dalapon,,,1,N-FULL,India,all,,2006-06-15,,official,main
+N-captafol_list,captafol,captafol,difolatan,,1,N-FULL,India,all,,2001-07-17,,official,flat_only
+N-nicotine_sulphate,nicotine sulphate,nicotine sulphate|nicotine sulfate,,,1,N-FULL,India,all,,1992-05-11,,official,main
+N-refused-mevinphos,mevinphos,mevinphos,phosdrin,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-dicrotophos,dicrotophos,dicrotophos,,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-applicator-aluminium,aluminium phosphide,,,,0,N-APPLICATOR,India,all,,,,official,excluded
+N-applicator-methyl,methyl bromide,,,,0,N-APPLICATOR,India,all,,,,official,excluded
+N-applicator-cypermethrin,cypermethrin 3% smoke generator,,,,0,N-APPLICATOR,India,all,,,,official,excluded
+S-KL2011-endosulfan,endosulfan,endosulfan|endosulphan,thiodan,एंडोसल्फान|एन्डोसल्फान|एंडोसल्फॉन|ઍન્ડોસલ્ફાન|એન્ડોસલ્ફાન,1,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-KL2011-carbofuran,carbofuran,carbofuran|carbofuron,furadan,कार्बोफ्यूरान|कार्बोफ्यूरॉन|कार्बोफुरान|फ्यूराडान,0,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-KL2011-phorate,phorate,phorate,thimet,फोरेट|फ़ोरेट|थिमेट|थाइमेट|थीमेट|ફોરેટ,1,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-KL2011-methyl_parathion,methyl parathion,methyl parathion|parathion,metacid|folidol,मिथाइल पैराथियान|मिथाईल पैराथियान|पैराथियान|पैराथियॉन|मेटासिड|फॉलिडोल|फोलिडोल|મિથાઈલ પેરાથીઓન|પેરાથીઓન,1,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-KL2011-monocrotophos,monocrotophos,monocrotophos|monochrotophos|monocrotofos|monocrotophose,monocil|nuvacron,मोनोक्रोटोफॉस|मोनोक्रोटोफास|मोनोक्रोटोफोस|મોનોક્રોટોફોસ,0,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-KL2011-methyl_demeton,methyl demeton,methyl demeton,,,0,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-KL2011-triazophos,triazophos,triazophos,hostathion,ट्राइजोफॉस|ट्राईजोफॉस|ट्राइजोफास|ट्राईजोफास|ट्रायझोफॉस|ટ્રાયઝોફોસ,1,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-KL2011-profenofos,profenofos,profenofos|profenophos|prophenophos,curacron,प्रोफेनोफॉस,0,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-KL2011-methoxy_ethyl_mercury_chloride,methoxy ethyl mercury chloride,methoxy ethyl mercury chloride|methoxyethyl mercury chloride|methoxy ethyl mercuric chloride|memc,agallol|aretan|emisan,एमिसान|एगलाल|एगालोल,1,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-KL2011-edifenphos,edifenphos,edifenphos|ediphenphos,hinosan,,0,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-KL2011-tricyclazole,tricyclazole,tricyclazole|tricylazole,,ट्राइसाइक्लाजोल,0,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-KL2011-oxythioquinox,oxythioquinox,oxythioquinox,,,0,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-KL2011-paraquat_dichloride,paraquat dichloride,paraquat,gramoxone,पैराक्वाट|पेराक्वाट,1,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-KL2011-anilofos,anilofos,anilofos|anilophos,arozin,,0,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-KL2011-atrazine,atrazine,atrazine|atrazin,atrataf,एट्राजीन,0,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-KL2011-thiobencarb,thiobencarb,thiobencarb,,,0,S-ALL,KERALA,all,,2011-05-07,,official,main
+S-PB2020-acephate,acephate,acephate,asataf|starthene,एसीफेट,0,S-CROP-WINDOW,PUNJAB,paddy,,2020-08-14,2020-10-12,official,main
+S-PB2020-triazophos,triazophos,triazophos,hostathion,ट्राइजोफॉस|ट्राईजोफॉस|ट्राइजोफास|ट्राईजोफास|ट्रायझोफॉस|ટ્રાયઝોફોસ,1,S-CROP-WINDOW,PUNJAB,paddy,,2020-08-14,2020-10-12,official,main
+S-PB2020-thiamethoxam,thiamethoxam,thiamethoxam|thiamethoxum,actara,थायामेथोक्साम|थियामेथोक्सम,0,S-CROP-WINDOW,PUNJAB,paddy,,2020-08-14,2020-10-12,official,main
+S-PB2020-carbendazim,carbendazim,carbendazim|carbendazime,bavistin,कार्बेन्डाजिम|कार्बेंडाजिम,0,S-CROP-WINDOW,PUNJAB,paddy,,2020-08-14,2020-10-12,official,main
+S-PB2020-tricyclazole,tricyclazole,tricyclazole|tricylazole,,ट्राइसाइक्लाजोल,0,S-CROP-WINDOW,PUNJAB,paddy,,2020-08-14,2020-10-12,official,main
+S-PB2020-buprofezin,buprofezin,buprofezin,applaud,ब्यूप्रोफेजिन,0,S-CROP-WINDOW,PUNJAB,paddy,,2020-08-14,2020-10-12,official,main
+S-PB2020-carbofuran,carbofuran,carbofuran|carbofuron,furadan,कार्बोफ्यूरान|कार्बोफ्यूरॉन|कार्बोफुरान|फ्यूराडान,0,S-CROP-WINDOW,PUNJAB,paddy,,2020-08-14,2020-10-12,official,main
+S-PB2020-propiconazole,propiconazole,propiconazole|propiconazol,,प्रोपिकोनाजोल,0,S-CROP-WINDOW,PUNJAB,paddy,,2020-08-14,2020-10-12,official,main
+S-PB2020-thiophanate_methyl,thiophanate methyl,thiophanate methyl|thiophanate|thiophinate methyl,topsin,,0,S-CROP-WINDOW,PUNJAB,paddy,,2020-08-14,2020-10-12,official,main
+S-PB2018-phosphamidon,phosphamidon,phosphamidon,dimecron,फॉस्फामिडॉन|फास्फामिडान|फॉस्फामिडान|डाइमेक्रान|डायमेक्रॉन,1,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-trichlorfon,trichlorfon,trichlorfon|trichlorphon,dipterex,ट्राइक्लोरफॉन|ट्राईक्लोरफान,1,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-benfuracarb,benfuracarb,benfuracarb,,,0,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-dicofol,dicofol,dicofol,kelthane,डाइकोफॉल|डायकोफॉल|डाइकोफाल,1,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-methomyl,methomyl,methomyl,lannate|dunet,मेथोमिल|मिथोमिल,1,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-thiophanate_methyl,thiophanate methyl,thiophanate methyl|thiophanate|thiophinate methyl,topsin,,0,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-endosulfan,endosulfan,endosulfan|endosulphan,thiodan,एंडोसल्फान|एन्डोसल्फान|एंडोसल्फॉन|ઍન્ડોસલ્ફાન|એન્ડોસલ્ફાન,1,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-bifenthrin,bifenthrin,bifenthrin,talstar,बाइफेन्थ्रिन,0,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-carbosulfan,carbosulfan,carbosulfan,marshal,कार्बोसल्फान,0,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-chlorfenapyr,chlorfenapyr,chlorfenapyr,intrepid,,0,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-dazomet,dazomet,dazomet,basamid,,0,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-diflubenzuron,diflubenzuron,diflubenzuron,dimilin,,0,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-fenitrothion,fenitrothion,fenitrothion,sumithion|folithion,,0,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-metaldehyde,metaldehyde,metaldehyde,,,0,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-kasugamycin,kasugamycin,kasugamycin,kasu-b,,0,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-etofenprox,etofenprox,etofenprox|ethofenprox,,,0,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-phorate,phorate,phorate,thimet,फोरेट|फ़ोरेट|थिमेट|थाइमेट|थीमेट|ફોરેટ,1,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-triazophos,triazophos,triazophos,hostathion,ट्राइजोफॉस|ट्राईजोफॉस|ट्राइजोफास|ट्राईजोफास|ट्रायझोफॉस|ટ્રાયઝોફોસ,1,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-alachlor,alachlor,alachlor,lasso,एलाक्लोर|अलाक्लोर|ऐलाक्लोर,1,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2018-monocrotophos,monocrotophos,monocrotophos|monochrotophos|monocrotofos|monocrotophose,monocil|nuvacron,मोनोक्रोटोफॉस|मोनोक्रोटोफास|मोनोक्रोटोफोस|મોનોક્રોટોફોસ,0,S-ALL,PUNJAB,all,,2018-01-30,2018-03-30,secondary,secondary
+S-PB2022-acephate,acephate,acephate,asataf|starthene,एसीफेट,0,S-CROP-WINDOW,PUNJAB,basmati,,2022-08-12,2022-10-10,secondary,secondary
+S-PB2022-buprofezin,buprofezin,buprofezin,applaud,ब्यूप्रोफेजिन,0,S-CROP-WINDOW,PUNJAB,basmati,,2022-08-12,2022-10-10,secondary,secondary
+S-PB2022-chlorpyrifos,chlorpyrifos,chlorpyrifos|chlorpyriphos|chloropyriphos|chloropyrifos,dursban,क्लोरपायरीफॉस|क्लोरोपायरीफॉस|क्लोरपाइरीफॉस,0,S-CROP-WINDOW,PUNJAB,basmati,,2022-08-12,2022-10-10,secondary,secondary
+S-PB2022-methamidophos,methamidophos,methamidophos,tamaron,,0,S-CROP-WINDOW,PUNJAB,basmati,,2022-08-12,2022-10-10,secondary,secondary
+S-PB2022-propiconazole,propiconazole,propiconazole|propiconazol,,प्रोपिकोनाजोल,0,S-CROP-WINDOW,PUNJAB,basmati,,2022-08-12,2022-10-10,secondary,secondary
+S-PB2022-thiamethoxam,thiamethoxam,thiamethoxam|thiamethoxum,actara,थायामेथोक्साम|थियामेथोक्सम,0,S-CROP-WINDOW,PUNJAB,basmati,,2022-08-12,2022-10-10,secondary,secondary
+S-PB2022-profenofos,profenofos,profenofos|profenophos|prophenophos,curacron,प्रोफेनोफॉस,0,S-CROP-WINDOW,PUNJAB,basmati,,2022-08-12,2022-10-10,secondary,secondary
+S-PB2022-isoprothiolane,isoprothiolane,isoprothiolane,fuji-one,,0,S-CROP-WINDOW,PUNJAB,basmati,,2022-08-12,2022-10-10,secondary,secondary
+S-PB2022-carbendazim,carbendazim,carbendazim|carbendazime,bavistin,कार्बेन्डाजिम|कार्बेंडाजिम,0,S-CROP-WINDOW,PUNJAB,basmati,,2022-08-12,2022-10-10,secondary,secondary
+S-PB2022-tricyclazole,tricyclazole,tricyclazole|tricylazole,,ट्राइसाइक्लाजोल,0,S-CROP-WINDOW,PUNJAB,basmati,,2022-08-12,2022-10-10,secondary,secondary
+S-PB2023-acephate,acephate,acephate,asataf|starthene,एसीफेट,0,S-CROP-WINDOW,PUNJAB,basmati,,2023-08-01,2023-09-29,secondary,secondary
+S-PB2023-buprofezin,buprofezin,buprofezin,applaud,ब्यूप्रोफेजिन,0,S-CROP-WINDOW,PUNJAB,basmati,,2023-08-01,2023-09-29,secondary,secondary
+S-PB2023-chlorpyrifos,chlorpyrifos,chlorpyrifos|chlorpyriphos|chloropyriphos|chloropyrifos,dursban,क्लोरपायरीफॉस|क्लोरोपायरीफॉस|क्लोरपाइरीफॉस,0,S-CROP-WINDOW,PUNJAB,basmati,,2023-08-01,2023-09-29,secondary,secondary
+S-PB2023-methamidophos,methamidophos,methamidophos,tamaron,,0,S-CROP-WINDOW,PUNJAB,basmati,,2023-08-01,2023-09-29,secondary,secondary
+S-PB2023-propiconazole,propiconazole,propiconazole|propiconazol,,प्रोपिकोनाजोल,0,S-CROP-WINDOW,PUNJAB,basmati,,2023-08-01,2023-09-29,secondary,secondary
+S-PB2023-thiamethoxam,thiamethoxam,thiamethoxam|thiamethoxum,actara,थायामेथोक्साम|थियामेथोक्सम,0,S-CROP-WINDOW,PUNJAB,basmati,,2023-08-01,2023-09-29,secondary,secondary
+S-PB2023-profenofos,profenofos,profenofos|profenophos|prophenophos,curacron,प्रोफेनोफॉस,0,S-CROP-WINDOW,PUNJAB,basmati,,2023-08-01,2023-09-29,secondary,secondary
+S-PB2023-isoprothiolane,isoprothiolane,isoprothiolane,fuji-one,,0,S-CROP-WINDOW,PUNJAB,basmati,,2023-08-01,2023-09-29,secondary,secondary
+S-PB2023-carbendazim,carbendazim,carbendazim|carbendazime,bavistin,कार्बेन्डाजिम|कार्बेंडाजिम,0,S-CROP-WINDOW,PUNJAB,basmati,,2023-08-01,2023-09-29,secondary,secondary
+S-PB2023-tricyclazole,tricyclazole,tricyclazole|tricylazole,,ट्राइसाइक्लाजोल,0,S-CROP-WINDOW,PUNJAB,basmati,,2023-08-01,2023-09-29,secondary,secondary
+N-calcium_cyanide,calcium cyanide,calcium cyanide,cyanogas,,1,N-FULL,India,all,,2002-12-06,,official,main
+N682-chlorbenzilate,chlorbenzilate,chlorbenzilate|chlorobenzilate,,,1,N-FULL,India,all,,2001-07-17,,official,main
+N-chlorfenvinphos,chlorfenvinphos,chlorfenvinphos|chlorofenvinphos|chlorphenvinphos,birlane,,1,N-FULL,India,all,,2009-05-01,,official,main
+N-copper_acetoarsenite,copper acetoarsenite,copper acetoarsenite|copper aceto arsenite,paris green,,1,N-FULL,India,all,,2002-12-06,,official,main
+N569-dbcp,dibromochloropropane,dibromochloropropane|dibromo chloropropane|dbcp,nemagon|nemagone|fumazone,नेमागॉन|नेमागान,1,N-FULL,India,all,,1989-07-25,,official,main
+N-ethyl_mercury_chloride,ethyl mercury chloride,ethyl mercury chloride|ethylmercury chloride|ethyl mercuric chloride,ceresan,,1,N-FULL,India,all,,2002-12-06,,official,main
+N-ethyl_parathion,ethyl parathion,ethyl parathion|parathion ethyl|parathion-ethyl,,,1,N-FULL,India,all,,2002-12-06,,official,main
+N-menazon,menazon,menazon|menazone,,,1,N-FULL,India,all,,2002-12-06,,official,main
+N-metoxuron,metoxuron,metoxuron,dosanex,,1,N-FULL,India,all,,2008-12-21,,official,main
+N-nitrofen,nitrofen,nitrofen|nitrophen,tok e-25|tok-e-25,,1,N-FULL,India,all,,2002-12-06,,official,main
+N-paraquat_dimethyl_sulphate,paraquat dimethyl sulphate,paraquat dimethyl sulphate|paraquat dimethyl sulfate|paraquat methosulphate,,,1,N-FULL,India,all,,2002-12-06,,official,main
+N569-pcnb,pentachloronitrobenzene,pentachloronitrobenzene|pentachloro nitrobenzene|pentachloro nitro benzene|pcnb|quintozene,brassicol,,1,N-FULL,India,all,,1989-07-25,,official,main
+N-phenyl_mercury_acetate,phenyl mercury acetate,phenyl mercury acetate|phenylmercury acetate|phenyl mercuric acetate|phenylmercuric acetate,,,1,N-FULL,India,all,,2002-12-06,,official,main
+N-sodium_methane_arsonate,sodium methane arsonate,sodium methane arsonate|sodium methanearsonate|monosodium methanearsonate|msma,,,1,N-FULL,India,all,,2002-12-06,,official,main
+N-tetradifon,tetradifon,tetradifon,tedion,,1,N-FULL,India,all,,2002-12-06,,official,main
+N682-tca,trichloroacetic acid,trichloroacetic acid|trichloro acetic acid|trichloroacetic,,,1,N-FULL,India,all,,2001-07-17,,official,main
+N915-ferbam,ferbam,ferbam,,,1,N-FULL,India,all,,2006-06-15,,official,main
+N915-nickel_chloride,nickel chloride,nickel chloride,,,1,N-FULL,India,all,,2006-06-15,,official,main
+N915-pdcb,paradichlorobenzene,paradichlorobenzene|para dichlorobenzene|para dichloro benzene|p-dichlorobenzene|pdcb,,,1,N-FULL,India,all,,2006-06-15,,official,main
+N2485-sirmate,sirmate,sirmate,,,1,N-FULL,India,all,,2014-09-24,,official,main
+N-refused-245t,"2,4,5-t","2,4,5-t|2,4,5 t|245-t",,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-ammonium_sulphamate,ammonium sulphamate,ammonium sulphamate|ammonium sulfamate,,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-azinphos_ethyl,azinphos ethyl,azinphos ethyl|azinphos-ethyl,,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-azinphos_methyl,azinphos methyl,azinphos methyl|azinphos-methyl,gusathion|guthion,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-binapacryl,binapacryl,binapacryl,,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-calcium_arsenate,calcium arsenate,calcium arsenate,,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-carbophenothion,carbophenothion,carbophenothion,trithion,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-chinomethionate,chinomethionate,chinomethionate|chinomethionat|quinomethionate,morestan,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-epn,epn,epn,,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-fentin_acetate,fentin acetate,fentin acetate,brestan,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-fentin_hydroxide,fentin hydroxide,fentin hydroxide,du-ter|duter,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-lead_arsenate,lead arsenate,lead arsenate,,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-leptophos,leptophos,leptophos,phosvel,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-mephosfolan,mephosfolan,mephosfolan,cytrolane,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-disulfoton,disulfoton,disulfoton|thiodemeton,disyston|disystone,,1,N-FULL,India,all,,1900-01-01,,official,main
+N-refused-vamidothion,vamidothion,vamidothion,kilval,,1,N-FULL,India,all,,1900-01-01,,official,main
+N678-carbofuran50SP,carbofuran,,,,0,N-FORM,India,all,,2001-07-17,,official,main
+N-form-methomyl24L,methomyl,,,,0,N-FORM,India,all,,2002-12-06,,official,main
+N-form-methomyl12.5L,methomyl,,,,0,N-FORM,India,all,,2002-12-06,,official,main
+N-form-phosphamidon85SL,phosphamidon,,,,0,N-FORM,India,all,,2002-12-06,,official,main
