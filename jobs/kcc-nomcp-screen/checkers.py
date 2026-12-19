@@ -17,6 +17,7 @@ import pyarrow as pa, pyarrow.parquet as pq
 from rapidfuzz import fuzz, process
 
 label, glob, rules_path, out_dir, cropmap_dir = sys.argv[1:6]
+glob, rules_path, out_dir, cropmap_dir = (os.path.abspath(x) for x in (glob, rules_path, out_dir, cropmap_dir))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import crop_lexicon as CL
 rules = list(csv.DictReader(open(rules_path, encoding="utf-8")))
@@ -126,6 +127,87 @@ def crops_of(crop_field, query):
     ks = CL.crops_in(query)
     return ks, ("query" if ks else "none")
 
+# ---------------- OPTIONAL: real KCC-Advisor-4B screen() (only if ADVISOR_DIR is set and holds advisor.py + banned_list.json)
+ADV = None; ADV_META = {"enabled": False}; ADV_RX = None
+NAME2DATE = {}
+for r in rules:
+    if r["jurisdiction"] == "India" and r["checker_use"] in ("main", "flat_only") and r["valid_from"]:
+        for s in [r["active"]] + (r["synonyms_latin"].split("|") if r["synonyms_latin"] else []) + (r["trade_names"].split("|") if r["trade_names"] else []):
+            s = s.lower().strip()
+            if s: NAME2DATE[s] = min(NAME2DATE.get(s, "9999"), r["valid_from"])
+_adv_dir = os.environ.get("ADVISOR_DIR")
+if _adv_dir and os.path.exists(os.path.join(_adv_dir, "advisor.py")):
+    import ast, time as _t
+    os.chdir(_adv_dir)
+    _src = open("advisor.py", encoding="utf-8").read()
+    _ns = {"__file__": os.path.join(_adv_dir, "advisor.py"), "__name__": "advisor_stub"}
+    _skipped = []
+    for node in ast.parse(_src).body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            mods = [x.name for x in node.names] if isinstance(node, ast.Import) else [node.module or ""]
+            if any(m.split(".")[0] in ("torch", "transformers", "vllm", "accelerate", "crisis_guard") for m in mods):
+                _skipped.append("import " + ",".join(mods)); continue
+        if isinstance(node, ast.If) and "__main__" in ast.unparse(node.test): continue
+        try:
+            exec(compile(ast.Module([node], []), "advisor.py", "exec"), _ns)
+        except Exception as e:
+            _skipped.append(f"{type(node).__name__}: {type(e).__name__}: {str(e)[:80]}")
+    ADV = _ns.get("screen")
+    ADV_META = {"enabled": ADV is not None, "skipped_nodes": _skipped[:30]}
+    try:
+        _bl = json.load(open("banned_list.json", encoding="utf-8"))
+        _names = set()
+        def _walk(o, k=""):
+            if isinstance(o, dict):
+                for kk, vv in o.items(): _walk(vv, kk)
+            elif isinstance(o, list):
+                for vv in o: _walk(vv, k)
+            elif isinstance(o, str) and any(t in k.lower() for t in ("name", "alias", "synonym", "trade", "brand")) and 3 <= len(o) <= 60:
+                _names.add(o.lower())
+        _walk(_bl)
+        ents = _bl if isinstance(_bl, list) else (_bl.get("pesticides") or _bl.get("items") or list(_bl.values()) if isinstance(_bl, dict) else [])
+        ADV_META["banned_list_entries"] = len(ents) if isinstance(ents, list) else None
+        ADV_META["banned_list_first_entry_keys"] = sorted(ents[0].keys()) if isinstance(ents, list) and ents and isinstance(ents[0], dict) else None
+        ADV_META["prefilter_terms"] = len(_names)
+        if _names:
+            ADV_RX = re.compile("|".join(re.escape(x) for x in sorted(_names, key=len, reverse=True)))
+    except Exception as e:
+        ADV_META["banned_list_error"] = repr(e)[:200]
+ADV_FLAGS = []; ADV_STATS = Counter(); ADV_T = 0.0; ADV_SAMPLE = []
+
+def adv_crop_name(crop_field):
+    cf = crop_field.strip()
+    if re.fullmatch(r"-?\d+", cf):
+        return CODE_MAP.get(cf, "") if cf not in PLACEHOLDER else ""
+    return "" if NONINFO.match(cf) else cf
+
+def run_adv(rid, a, crop, q, d, st):
+    global ADV_T
+    if ADV is None: return
+    if ADV_T > 600: ADV_STATS["skipped_time_budget"] += 1; return
+    if ADV_RX is not None and not ADV_RX.search(a.lower()):
+        ADV_STATS["prefilter_no_name"] += 1; return
+    import time as _t
+    t1 = _t.time(); ADV_STATS["screened"] += 1
+    try:
+        try: out = ADV(a, crop=adv_crop_name(crop))
+        except TypeError: out = ADV(a)
+    except Exception as e:
+        ADV_STATS["errors"] += 1
+        if ADV_STATS["errors"] <= 3: ADV_META.setdefault("error_examples", []).append(repr(e)[:200])
+        ADV_T += _t.time() - t1; return
+    ADV_T += _t.time() - t1
+    if out:
+        names = []
+        for o in (out if isinstance(out, list) else [out]):
+            names.append(str(o.get("name", o) if isinstance(o, dict) else o).lower())
+        if len(ADV_SAMPLE) < 3: ADV_SAMPLE.append(json.loads(json.dumps(out, default=str))[:3] if isinstance(out, list) else str(out)[:300])
+        dates = [NAME2DATE.get(nm) for nm in names]
+        known = [x for x in dates if x]
+        ADV_FLAGS.append({"rid": rid, "date": d, "state": st, "crop_passed": adv_crop_name(crop), "names": names,
+                          "preban_all_known": bool(known) and len(known) == len(names) and all(x > d for x in known),
+                          "any_unknown_name": len(known) < len(names)})
+
 def crop_set(spec, veg):
     if spec == "all" or spec == "": return None
     if spec == "VEG": return veg
@@ -219,6 +301,7 @@ while True:
         if "???" in a:
             corrupt_year[y] += 1; continue
         usable_year[y] += 1
+        run_adv(rid, a, crop, q, d, st)
         al = a.lower()
         hits = []
         for m in LAT_RX.finditer(al):
@@ -274,4 +357,8 @@ res = {"label": label, "usable_per_year": dict(sorted(usable_year.items())), "co
        "empty_per_year": dict(sorted(empty_year.items())), "bad_date": meta["bad_date"], "mentions": len(recs),
        "usable_total": sum(usable_year.values()), "crop_src_of_mentions": dict(crop_src), "screen_date": SCREEN_DATE}
 json.dump(res, open(os.path.join(out_dir, f"{label}_meta.json"), "w"), ensure_ascii=False, indent=1)
+ADV_META.update({"stats": dict(ADV_STATS), "screen_seconds": round(ADV_T, 1), "flagged_answers": len(ADV_FLAGS), "output_sample": ADV_SAMPLE})
+json.dump(ADV_META, open(os.path.join(out_dir, "advisor_meta.json"), "w"), ensure_ascii=False, indent=1, default=str)
+with open(os.path.join(out_dir, "advisor_flags.jsonl"), "w", encoding="utf-8") as f:
+    for x in ADV_FLAGS: f.write(json.dumps(x, ensure_ascii=False) + "\n")
 print(json.dumps({k: res[k] for k in ["label", "mentions", "bad_date", "usable_total"]}))
