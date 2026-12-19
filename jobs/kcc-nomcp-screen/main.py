@@ -9,7 +9,7 @@
 
 Usage: python main.py --out DIR
 """
-import argparse, csv, json, os, random, subprocess, sys, time, urllib.request
+import argparse, csv, json, os, random, subprocess, sys, time, urllib.parse, urllib.request
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -54,6 +54,62 @@ def download(url, path, auth=False):
     return os.path.getsize(path)
 
 
+def pull_official(cfg, out_path, res):
+    """Year-stratified random cluster sample from the official data.gov.in KCC resource, using the registered key in
+    env DATAGOVIN_API_KEY (never written or printed; scrubbed from error text)."""
+    key = os.environ.get("DATAGOVIN_API_KEY")
+    info = {"key_env_present": bool(key), "resource": cfg["api_resource"], "limit_requested": cfg["api_limit"]}
+    res["official_api"] = info
+    if not key:
+        info["error"] = "DATAGOVIN_API_KEY not set"; return None
+    base = f"https://api.data.gov.in/resource/{cfg['api_resource']}"
+    def call(params):
+        q = urllib.parse.urlencode(dict(params, **{"api-key": key, "format": "json"}))
+        req = urllib.request.Request(base + "?" + q, headers={"User-Agent": "research-sandbox"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read().decode("utf-8"))
+    def clean(e): return str(e).replace(key, "***")[:300]
+    # live per-year totals
+    tot = {}
+    for y in range(2008, 2027):
+        try:
+            j = call({"limit": 1, "offset": 0, "filters[year]": y})
+            n = int(j.get("total") or 0)
+            if n >= cfg["api_limit"]: tot[y] = n
+        except Exception as e:
+            info.setdefault("total_errors", []).append(f"{y}: {clean(e)}")
+        time.sleep(0.3)
+    info["year_totals"] = tot; info["total_sum"] = sum(tot.values())
+    if not tot:
+        info["error"] = "no year totals"; return None
+    rng = random.Random(cfg["seed"]); N = sum(tot.values()); L = cfg["api_limit"]
+    plan = []
+    for y, n in tot.items():
+        k = max(1, round(cfg["api_planned_calls"] * n / N))
+        plan += [(y, rng.randint(0, min(n, 10_000_000) - L)) for _ in range(k)]
+    rng.shuffle(plan)
+    t1 = time.time(); ok = fail = recs_n = 0; got_sizes = Counter()
+    with open(out_path, "w", encoding="utf-8") as f:
+        for i, (y, off) in enumerate(plan):
+            if time.time() - t1 > cfg["api_max_seconds"]: break
+            try:
+                j = call({"limit": L, "offset": off, "filters[year]": y})
+                if j.get("status") not in (None, "ok"): raise ValueError(str(j.get("message") or j.get("status"))[:200])
+                recs = j.get("records", [])
+            except Exception as e:
+                fail += 1
+                if fail <= 5: info.setdefault("call_errors", []).append(clean(e))
+                time.sleep(1.0); continue
+            ok += 1; got_sizes[len(recs)] += 1
+            for k2, rec in enumerate(recs):
+                rec.update({"_call": i, "_year": y, "_offset": off, "_pos": k2})
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n"); recs_n += 1
+    info.update({"planned_calls": len(plan), "ok_calls": ok, "failed_calls": fail, "records_written": recs_n,
+                 "records_per_call_returned": dict(got_sizes.most_common(5)), "seconds": round(time.time() - t1)})
+    print("official pull", json.dumps({k: info[k] for k in ("ok_calls", "failed_calls", "records_written", "seconds")}), flush=True)
+    return out_path if recs_n else None
+
+
 def rid_list(r):
     return [x.split(":")[0] for x in r.split(";") if x] if r else []
 
@@ -64,6 +120,9 @@ def main():
     random.seed(7)
     t0 = time.time()
     res = {"job": "kcc-nomcp-screen", "status": "running", "model_calls": 0, "sources": {}, "errors": []}
+    cfg_p = os.path.join(HERE, "config.json")
+    cfg = json.load(open(cfg_p)) if os.path.exists(cfg_p) else {"sample": "omega"}
+    res["config"] = cfg
 
     def save():
         res["elapsed_s"] = round(time.time() - t0, 1)
@@ -110,13 +169,22 @@ def main():
     env = dict(os.environ)
     for v in TOKEN_VARS: env.pop(v, None)  # checkers never needs the token
     if adv["real_screen_available"]: env["ADVISOR_DIR"] = adv_dir
-    subprocess.run([sys.executable, "-I", os.path.join(HERE, "checkers.py"), "omega", os.path.abspath(paths["omega"]), os.path.join(HERE, "rules_v1.csv"), os.path.abspath(ck), os.path.abspath(cm)], check=True, env=env)
-    meta = json.load(open(os.path.join(ck, "omega_meta.json")))
+    env.pop("DATAGOVIN_API_KEY", None)
+    label, src = "omega", os.path.abspath(paths["omega"])
+    if cfg.get("sample") == "official":
+        label = "official"
+        src = pull_official(cfg, os.path.abspath(os.path.join(data, "official_sample.jsonl")), res)
+        save()
+        if not src:
+            res["status"] = "error"; res["errors"].append("official API sample could not be pulled (see official_api)"); save(); return
+    res["sample_label"] = label
+    subprocess.run([sys.executable, "-I", os.path.join(HERE, "checkers.py"), label, src, os.path.join(HERE, "rules_v1.csv"), os.path.abspath(ck), os.path.abspath(cm)], check=True, env=env)
+    meta = json.load(open(os.path.join(ck, f"{label}_meta.json")))
     res["checker_meta"] = {k: meta[k] for k in ("usable_total", "mentions", "bad_date", "screen_date", "crop_src_of_mentions")}
     print("checkers done", time.time() - t0, flush=True)
 
     import pyarrow.parquet as pq
-    M = pq.read_table(os.path.join(ck, "omega_mentions.parquet")).to_pylist()
+    M = pq.read_table(os.path.join(ck, f"{label}_mentions.parquet")).to_pylist() if os.path.getsize(os.path.join(ck, f"{label}_mentions.parquet")) > 0 else []
     rules = {r["rule_id"]: r for r in csv.DictReader(open(os.path.join(HERE, "rules_v1.csv"), encoding="utf-8"))}
 
     # ---- answer-level aggregation
@@ -139,7 +207,7 @@ def main():
             "mcp_veg_strict_in_c3only": n(lambda f: f["c3"] and not f["c2"] and f["c3_has_mcp"])}
     res["baseline_rerun"] = base
     res["baseline_expected_w12"] = EXPECTED_W12
-    res["baseline_matches_w12"] = {k: base.get(k) == v for k, v in EXPECTED_W12.items()}
+    res["baseline_matches_w12"] = {k: base.get(k) == v for k, v in EXPECTED_W12.items()} if label == "omega" else "n/a (official API sample, different records)"
 
     # ---- PART 1: drop the monocrotophos-on-vegetables rule
     p1 = {}
@@ -251,7 +319,7 @@ def main():
     dump("sample_screen_only_preban.csv", preban_ids)
     dump("sample_c3_not_screen.csv", c3_only)
 
-    for p in list(paths.values()) + [os.path.join(ck, "omega_mentions.parquet"), os.path.join(adv_dir, "banned_list.json"), os.path.join(adv_dir, "advisor.py")]:
+    for p in list(paths.values()) + [os.path.join(ck, f"{label}_mentions.parquet"), os.path.join(data, "official_sample.jsonl"), os.path.join(adv_dir, "banned_list.json"), os.path.join(adv_dir, "advisor.py")]:
         try: os.remove(p)
         except Exception: pass
     res["status"] = "done"; save()
