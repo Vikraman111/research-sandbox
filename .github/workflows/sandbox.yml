@@ -29,6 +29,8 @@ jobs:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GROQ_API_KEY_FALLBACK: ${{ secrets.GROQ_API_KEY_FALLBACK }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      DATAGOVIN_API_KEY: ${{ secrets.DATAGOVIN_API_KEY }}
       JOB: ${{ inputs.job }}
     steps:
       - uses: actions/checkout@v4
