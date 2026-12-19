@@ -19,22 +19,33 @@ SOURCES = {
     "skylord_test": "https://huggingface.co/datasets/skylord/kcc-sample-110k/resolve/main/data/test-00000-of-00001.parquet",
 }
 KCC_ADVISOR_LIST = "https://huggingface.co/judicialmind/KCC-Advisor-4B/resolve/main/banned_list.json"
+KCC_ADVISOR_PY = "https://huggingface.co/judicialmind/KCC-Advisor-4B/resolve/main/advisor.py"
+TOKEN_VARS = ("HF_TOKEN", "HUGGINGFACE_HUB_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_TOKEN")
 EXPECTED_W12 = {"c1": 11869, "c2": 1209, "c2plus3": 7352, "c3_strict": 1933, "c3_broad": 2211,
                 "c3only_vs_c2_strict": 732, "c3only_vs_c2_broad": 1010, "mcp_veg_strict_in_c3only": 557, "usable": 949208}
 MCP_RULE = "N1482-monocrotophos"
 
 
-def head_ok(url):
+def _hdr(auth=False):
+    h = {"User-Agent": "research-sandbox"}
+    if auth:
+        for v in TOKEN_VARS:
+            if os.environ.get(v):
+                h["Authorization"] = "Bearer " + os.environ[v]; break
+    return h
+
+
+def head_ok(url, auth=False):
     try:
-        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "research-sandbox"})
+        req = urllib.request.Request(url, method="HEAD", headers=_hdr(auth))
         with urllib.request.urlopen(req, timeout=60) as r:
             return r.status, None
     except Exception as e:
         return getattr(e, "code", None), str(e)[:200]
 
 
-def download(url, path):
-    req = urllib.request.Request(url, headers={"User-Agent": "research-sandbox"})
+def download(url, path, auth=False):
+    req = urllib.request.Request(url, headers=_hdr(auth))
     with urllib.request.urlopen(req, timeout=600) as r, open(path, "wb") as f:
         while True:
             b = r.read(1 << 20)
@@ -65,11 +76,24 @@ def main():
         print("HEAD", k, st, err, flush=True)
         if st is None or st >= 400:
             res["status"] = "error"; res["errors"].append(f"source unavailable: {k} {u}"); save(); return
-    st, err = head_ok(KCC_ADVISOR_LIST)
-    res["kcc_advisor_banned_list"] = {"url": KCC_ADVISOR_LIST, "head_status": st, "note":
-        "gated (login + approval) -> not used; part 2 uses a stand-in screen built from our rule table" if (st is None or st >= 400) else "reachable but not used (job written for the stand-in)"}
-
     data = os.path.join(out, "_data"); os.makedirs(data, exist_ok=True)
+    tok_var = next((v for v in TOKEN_VARS if os.environ.get(v)), None)
+    adv = {"token_env_var_present": tok_var, "files": {}}
+    adv_dir = os.path.abspath(os.path.join(out, "_advisor"))
+    if tok_var:
+        os.makedirs(adv_dir, exist_ok=True)
+        for nm, u in (("banned_list.json", KCC_ADVISOR_LIST), ("advisor.py", KCC_ADVISOR_PY)):
+            st, err = head_ok(u, auth=True)
+            adv["files"][nm] = {"url": u, "head_status": st, "error": err}
+            print("HEAD advisor", nm, st, err, flush=True)
+            if st is not None and st < 400:
+                try:
+                    adv["files"][nm]["bytes"] = download(u, os.path.join(adv_dir, nm), auth=True)
+                except Exception as e:
+                    adv["files"][nm]["error"] = str(e)[:200]
+    adv["real_screen_available"] = all(os.path.exists(os.path.join(adv_dir, f)) for f in ("banned_list.json", "advisor.py"))
+    res["kcc_advisor"] = adv
+    save()
     paths = {}
     for k, u in SOURCES.items():
         p = os.path.join(data, k + ".parquet")
@@ -83,7 +107,10 @@ def main():
     subprocess.run([sys.executable, "-I", os.path.join(HERE, "build_crop_map.py"), cm, paths["omega"], paths["skylord_train"], paths["skylord_test"]], check=True)
     res["cropmap_coverage"] = json.load(open(os.path.join(cm, "crop_map_coverage.json")))
     ck = os.path.join(out, "_ck")
-    subprocess.run([sys.executable, "-I", os.path.join(HERE, "checkers.py"), "omega", paths["omega"], os.path.join(HERE, "rules_v1.csv"), ck, cm], check=True)
+    env = dict(os.environ)
+    for v in TOKEN_VARS: env.pop(v, None)  # checkers never needs the token
+    if adv["real_screen_available"]: env["ADVISOR_DIR"] = adv_dir
+    subprocess.run([sys.executable, "-I", os.path.join(HERE, "checkers.py"), "omega", os.path.abspath(paths["omega"]), os.path.join(HERE, "rules_v1.csv"), os.path.abspath(ck), os.path.abspath(cm)], check=True, env=env)
     meta = json.load(open(os.path.join(ck, "omega_meta.json")))
     res["checker_meta"] = {k: meta[k] for k in ("usable_total", "mentions", "bad_date", "screen_date", "crop_src_of_mentions")}
     print("checkers done", time.time() - t0, flush=True)
@@ -183,6 +210,35 @@ def main():
         "c1_flat_flagged_answers_for_reference": base["c1"]}
     save()
 
+    # ---- PART 3: the REAL KCC-Advisor-4B screen() (if the gated files could be downloaded)
+    amp = os.path.join(ck, "advisor_meta.json")
+    if adv["real_screen_available"] and os.path.exists(amp):
+        am = json.load(open(amp))
+        F = [json.loads(l) for l in open(os.path.join(ck, "advisor_flags.jsonl"), encoding="utf-8")]
+        S = {x["rid"]: x for x in F}
+        C3 = {r for r in A if A[r]["c3"]}
+        STAND = {r for r in A if A[r]["screen_today"]}
+        b = S.keys() & C3; ro = S.keys() - C3; co = C3 - S.keys()
+        res["part3_real_kcc_advisor_screen"] = {
+            "advisor_meta": am, "flagged_answers": len(S), "c3_strict_flagged_answers": len(C3),
+            "both": len(b), "advisor_only": len(ro), "c3_only_not_advisor": len(co),
+            "share_of_advisor_flags_c3_agrees_with": round(len(b) / len(S), 4) if S else None,
+            "share_of_c3_flags_advisor_catches": round(len(b) / len(C3), 4) if C3 else None,
+            "advisor_only_preban_all_names_known": sum(1 for r in ro if S[r]["preban_all_known"]),
+            "advisor_only_with_unknown_name": sum(1 for r in ro if S[r]["any_unknown_name"]),
+            "advisor_only_top_names": dict(Counter(nm for r in ro for nm in S[r]["names"]).most_common(15)),
+            "c3_only_not_advisor_top_actives": dict(Counter(m["active"] for m in M if m["rid"] in co and m["c3"]).most_common(15)),
+            "c3only_vs_c2_strict_caught_by_advisor": len({r for r in A if A[r]["c3"] and not A[r]["c2"]} & S.keys()),
+            "c3only_vs_c2_nomcp_strict_caught_by_advisor": len({r for r in A if A[r]["c3_nomcp"] and not A[r]["c2"]} & S.keys()),
+            "agreement_with_standin_screen": {"both": len(S.keys() & STAND), "advisor_only": len(S.keys() - STAND), "standin_only": len(STAND - S.keys())}}
+        with open(os.path.join(out, "sample_advisor_only.csv"), "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f); w.writerow(["rid", "date", "state", "crop_passed", "names", "preban_all_known"])
+            ids = sorted(ro); random.shuffle(ids)
+            for r in ids[:20]: w.writerow([r, S[r]["date"], S[r]["state"], S[r]["crop_passed"], "|".join(S[r]["names"]), S[r]["preban_all_known"]])
+    else:
+        res["part3_real_kcc_advisor_screen"] = {"status": "not run", "reason": "token missing or gated files not downloadable", "kcc_advisor": adv}
+    save()
+
     # ---- samples for hand checking (scrubbed snippets)
     def dump(name, ids, k=20):
         ids = sorted(ids); random.shuffle(ids)
@@ -195,7 +251,7 @@ def main():
     dump("sample_screen_only_preban.csv", preban_ids)
     dump("sample_c3_not_screen.csv", c3_only)
 
-    for p in list(paths.values()) + [os.path.join(ck, "omega_mentions.parquet")]:
+    for p in list(paths.values()) + [os.path.join(ck, "omega_mentions.parquet"), os.path.join(adv_dir, "banned_list.json"), os.path.join(adv_dir, "advisor.py")]:
         try: os.remove(p)
         except Exception: pass
     res["status"] = "done"; save()
