@@ -283,7 +283,11 @@ def scrub(s):
     return s
 
 con = duckdb.connect()
-SRC = f"read_parquet('{glob}')"
+if glob.endswith(".jsonl"):  # official data.gov.in sample; one row per KCCCallID (overlapping clusters de-duplicated)
+    SRC = f"""(select * from read_json_auto('{glob}', format='newline_delimited', union_by_name=true, sample_size=-1) where KCCCallID is not null
+              qualify row_number() over (partition by KCCCallID order by _call) = 1)"""
+else:
+    SRC = f"read_parquet('{glob}')"
 cur = con.execute(f"""select row_number() over () - 1 rid, coalesce(KccAns,'') a, coalesce(QueryText,'') q, coalesce(cast(Crop as varchar),'') crop,
     coalesce(StateName,'') st, substr(cast(CreatedOn as varchar),1,10) d from {SRC}""")
 recs = []
