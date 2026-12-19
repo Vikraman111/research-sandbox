@@ -162,13 +162,14 @@ if _adv_dir and os.path.exists(os.path.join(_adv_dir, "advisor.py")):
                 for kk, vv in o.items(): _walk(vv, kk)
             elif isinstance(o, list):
                 for vv in o: _walk(vv, k)
-            elif isinstance(o, str) and any(t in k.lower() for t in ("name", "alias", "synonym", "trade", "brand")) and 3 <= len(o) <= 60:
+            elif isinstance(o, str) and any(t in k.lower() for t in ("name", "alias", "synonym", "trade", "brand", "native")) and 3 <= len(o) <= 60:
                 _names.add(o.lower())
         _walk(_bl)
         ents = _bl if isinstance(_bl, list) else (_bl.get("pesticides") or _bl.get("items") or list(_bl.values()) if isinstance(_bl, dict) else [])
         ADV_META["banned_list_entries"] = len(ents) if isinstance(ents, list) else None
         ADV_META["banned_list_first_entry_keys"] = sorted(ents[0].keys()) if isinstance(ents, list) and ents and isinstance(ents[0], dict) else None
         ADV_META["prefilter_terms"] = len(_names)
+        _names |= {norm_indic(x) for x in _names}
         if _names:
             ADV_RX = re.compile("|".join(re.escape(x) for x in sorted(_names, key=len, reverse=True)))
     except Exception as e:
@@ -185,7 +186,7 @@ def run_adv(rid, a, crop, q, d, st):
     global ADV_T
     if ADV is None: return
     if ADV_T > 600: ADV_STATS["skipped_time_budget"] += 1; return
-    if ADV_RX is not None and not ADV_RX.search(a.lower()):
+    if ADV_RX is not None and not ADV_RX.search(a.lower()) and not ADV_RX.search(norm_indic(a)):
         ADV_STATS["prefilter_no_name"] += 1; return
     import time as _t
     t1 = _t.time(); ADV_STATS["screened"] += 1
