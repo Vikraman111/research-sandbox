@@ -1,1 +1,1 @@
-{"sample": "official", "api_resource": "cef25fe2-9231-4128-8aec-2c948fedd43f", "api_limit": 100, "api_max_seconds": 420, "api_planned_calls": 1200, "seed": 20261219}
+{"sample": "official", "api_resource": "cef25fe2-9231-4128-8aec-2c948fedd43f", "api_limit": 50, "api_max_seconds": 660, "api_planned_calls": 1200, "seed": 20261219}
